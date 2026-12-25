@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Thi kiểm tra MT</title>
+<style>
+html,body{margin:0;background:#ecfdf5;color:#0f172a;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:17px;line-height:1.5}
+.h{background:#134e4a;color:#fff;padding:12px 16px;font-weight:700}
+.b{max-width:520px;margin:18vh auto 0;padding:0 20px;text-align:center}
+.x{width:46px;height:46px;margin:0 auto 18px;border-radius:50%;border:5px solid #a7f3d0;border-top-color:#0f766e;-webkit-animation:q 1s linear infinite;animation:q 1s linear infinite}
+@-webkit-keyframes q{to{-webkit-transform:rotate(360deg)}}
+@keyframes q{to{transform:rotate(360deg)}}
+button{display:none;width:100%;border:0;border-radius:14px;padding:15px;margin-top:18px;font-size:18px;font-weight:700;background:#0f766e;color:#fff}
+#p{color:#64748b;font-size:15px}#p a{color:#0f766e}
+</style>
+</head>
+<body>
+<div class="h">🌿 Thi kiểm tra MT</div>
+<div class="b"><div class="x" id="x"></div><div id="t"><b>Đang mở, bạn chờ vài giây…</b></div><div id="p"></div><button id="r">Thử lại</button></div>
+<noscript><p style="padding:20px;text-align:center">Trình duyệt đang tắt JavaScript. Bạn mở bằng Chrome hoặc Safari.</p></noscript>
+<script>
+// Trang cổng: lấy giao diện từ máy chủ thi rồi hiện ra. Gọi ở dạng khách (không gửi cookie) nên không phụ thuộc
+// điện thoại đang đăng nhập bao nhiêu tài khoản Google. Viết kiểu cũ (ES5 + XHR) để máy đời cũ vẫn chạy.
+(function () {
+  var API = 'https://script.google.com/macros/s/AKfycbyW59wLwzXYBS8zEoPRKnCZAaMwN9Dt3crjESOVMEgxo6RoYWRbeLqll3NY-vFXMiHa/exec';
+  var gv = /^#gv=([a-z0-9]{12,40})$/.exec(location.hash || ''), l = /[?&]l=([A-Za-z0-9]{1,8})(&|$)/.exec(location.search || '');
+  var n = 0, MAX = 5;
+  function $(i) { return document.getElementById(i); }
+  function hien(t, p, nut) { $('t').innerHTML = '<b>' + t + '</b>'; $('p').innerHTML = p || ''; $('x').style.display = nut ? 'none' : 'block'; $('r').style.display = nut ? 'block' : 'none'; }
+  function mo(html) {
+    html = html.replace('"__API__"', function () { return JSON.stringify(API); });
+    document.open(); document.write(html); document.close();
+  }
+  function hong() {
+    n++;
+    if (n < MAX) { hien('Mạng hơi chậm, đang thử lại…', 'Lần ' + (n + 1) + '/' + MAX); setTimeout(goi, 900 * Math.pow(1.7, n) * (0.7 + Math.random() * 0.6)); return; }
+    hien('Chưa mở được bài thi', 'Bạn kiểm tra Wi-Fi hoặc 4G rồi bấm Thử lại.' + (gv ? '' : '<br>Vẫn không được thì <a href="' + API + (l ? '?l=' + l[1] : '') + '">mở bằng cách khác</a>.'), 1);
+  }
+  function goi() {
+    var x = new XMLHttpRequest(), xong = 0;
+    function loi() { if (!xong) { xong = 1; hong(); } }
+    x.open('POST', API, true); x.timeout = 30000;
+    x.setRequestHeader('Content-Type', 'text/plain;charset=UTF-8');
+    x.onload = function () {
+      var j = null; try { j = JSON.parse(x.responseText); } catch (e) { }
+      if (xong) return;
+      if (j && j.ok && j.d && j.d.html) { xong = 1; return mo(j.d.html); }
+      if (j && !j.ok && gv) { xong = 1; return hien('Link phòng điều khiển không đúng hoặc đã được đổi', 'Bạn mở lại từ EnviHub → Đào tạo & Thi.', 1); }
+      loi();
+    };
+    x.onerror = x.ontimeout = loi;
+    x.send(JSON.stringify(gv ? { f: 'gvTrang', a: [gv[1]] } : { f: 'thiTrang', a: [l ? l[1] : ''] }));
+  }
+  $('r').onclick = function () { n = 0; hien('Đang mở, bạn chờ vài giây…'); goi(); };
+  goi();
+})();
+</script>
+</body>
+</html>
